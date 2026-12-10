@@ -47,7 +47,7 @@ export class TableSearchService {
     const existing = await this.cache.get<CachedKnowledgeGraph>(
       DbQueryStoredTypes.KnowledgeGraph,
     );
-    if (existing && existing.hash === hash) {
+    if (existing?.hash === hash) {
       this.knowledgeGraphService.fromJSON(existing.graph);
       // If the knowledge graph already exists, we can skip seeding it again
       this.logger.info(

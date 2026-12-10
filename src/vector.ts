@@ -132,9 +132,7 @@ export class PgVectorStoreImpl extends VectorStore {
    * defaults); otherwise we create it.
    */
   private ensureTable(): Promise<void> {
-    if (!this.ensured) {
-      this.ensured = this._ensureTable();
-    }
+    this.ensured ??= this._ensureTable();
     return this.ensured;
   }
 

@@ -97,6 +97,35 @@ describe('PgWithRlsConnector Unit', () => {
       expect(mockTransaction.rollback.calledOnce).to.be.true();
     });
 
+    it('should rollback and not run the query when setting an RLS condition fails', async () => {
+      const query = 'SELECT * FROM employees';
+      const defaultConditions = {tenantId: 'test-tenant'};
+
+      mockDb.beginTransaction.resolves(mockTransaction);
+      mockDb.execute
+        .withArgs(
+          "SELECT set_config('app.tenantId', $1, true);",
+          ['test-tenant'],
+          {transaction: mockTransaction},
+        )
+        .rejects(new Error('set_config failed'));
+      mockDb.execute
+        .withArgs(query, sinon.match.any, {transaction: mockTransaction})
+        .resolves([{id: 1, name: 'John'}]);
+
+      connector = new PgWithRlsConnector(mockDb, user, defaultConditions);
+
+      try {
+        await connector['_execute'](query);
+        fail('Expected error was not thrown');
+      } catch (error) {
+        expect(error.message).to.equal('set_config failed');
+      }
+      expect(mockDb.execute.calledOnce).to.be.true();
+      expect(mockTransaction.commit.called).to.be.false();
+      expect(mockTransaction.rollback.calledOnce).to.be.true();
+    });
+
     it('should handle empty defaultConditions object', async () => {
       const query = 'SELECT * FROM employees';
       const params = ['param1', 'param2'];
