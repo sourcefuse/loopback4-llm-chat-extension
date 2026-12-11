@@ -242,9 +242,7 @@ export class ChatStore {
   }
 
   private async _updateFilterWithUserId(filter?: Filter<Chat>) {
-    if (!filter) {
-      filter = {};
-    }
+    filter ??= {};
     const currentUser = await this.getCurrentUser();
     if (currentUser) {
       filter.where = {

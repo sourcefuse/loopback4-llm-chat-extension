@@ -149,7 +149,7 @@ export class DbKnowledgeGraphService implements KnowledgeGraph<
       const neighborId = edge.to;
       const neighbor = this.nodes.get(neighborId);
 
-      if (!neighbor || neighbor.type !== 'table') continue;
+      if (neighbor?.type !== 'table') continue;
 
       // Calculate propagated score with decay
       const decayFactor = 0.7; // Reduce score as we traverse

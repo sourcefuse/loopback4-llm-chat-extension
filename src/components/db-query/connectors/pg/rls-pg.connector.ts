@@ -9,7 +9,7 @@ export class PgWithRlsConnector extends PgConnector implements IDbConnector {
     const tx = await this.db.beginTransaction({});
     try {
       await Promise.all(
-        conditions.map(([key, value]) => [
+        conditions.map(([key, value]) =>
           this.db.execute(
             `SELECT set_config('app.${key}', $1, true);`,
             [value],
@@ -17,7 +17,7 @@ export class PgWithRlsConnector extends PgConnector implements IDbConnector {
               transaction: tx,
             },
           ),
-        ]),
+        ),
       );
 
       const result = await this.db.execute(query, params, {transaction: tx});
